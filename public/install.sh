@@ -20,6 +20,10 @@
 # and a launcher in ${EUKHE_INSTALL_BIN_DIR:-~/.local/bin}/eukhe. Re-running
 # the script updates in place (it keeps the previous payload for running
 # daemons and prunes older ones). It never uses sudo.
+
+# When the launcher directory is not on PATH, the script wires it into the
+# rc files it finds (.profile, .bashrc, .zshrc, fish) so new shells get it,
+# and prints the export for the shell the installer ran in.
 #
 # Every download is checked against the release SHA256SUMS. The newest
 # release is also checked against the hash pinned in nix/release.json on
@@ -240,10 +244,37 @@ done
 case ":${PATH}:" in
   *":${bin_dir}:"*) ;;
   *)
+    updated=""
+    if [ ! -f "${HOME}/.bash_profile" ] && [ ! -f "${HOME}/.profile" ] \
+      && [ ! -f "${HOME}/.bashrc" ] && [ ! -f "${HOME}/.zshrc" ]; then
+      printf "# eukhe (install.sh): the launcher sits in %s\nexport PATH=\"%s:\$PATH\"\n" \
+        "${bin_dir}" "${bin_dir}" > "${HOME}/.profile"
+      updated=" ${HOME}/.profile (new)"
+    fi
+    for rc in "${HOME}/.bash_profile" "${HOME}/.profile" "${HOME}/.bashrc" "${HOME}/.zshrc"; do
+      [ -f "$rc" ] || continue
+      grep -Fqs "PATH=\"${bin_dir}:\$PATH\"" "$rc" && continue
+      printf "\n# eukhe (install.sh): the launcher sits in %s\nexport PATH=\"%s:\$PATH\"\n" \
+        "${bin_dir}" "${bin_dir}" >> "$rc"
+      updated="$updated $rc"
+    done
+    fish_rc="${HOME}/.config/fish/config.fish"
+    if [ -f "$fish_rc" ] && ! grep -Fqs "${bin_dir}" "$fish_rc"; then
+      printf '\n# eukhe (install.sh)\nfish_add_path -g "%s"\n' "${bin_dir}" >> "$fish_rc"
+      updated="$updated $fish_rc"
+    fi
     warn "${bin_dir} is not on your PATH"
     log ""
-    log "  add it, then reopen your shell:"
-    log "    export PATH=\"${bin_dir}:\$PATH\"   # put this line in your shell profile"
+    if [ -n "$updated" ]; then
+      log "  new shells get it from:${updated}"
+      log "  this shell only:"
+    else
+      log "  add it, then reopen your shell:"
+    fi
+    case "${SHELL:-}" in
+      *fish*) log "    fish_add_path -g \"${bin_dir}\"" ;;
+      *)      log "    export PATH=\"${bin_dir}:\$PATH\"" ;;
+    esac
     ;;
 esac
 if other="$(command -v eukhe 2>/dev/null)" && [ "$other" != "$wrapper" ]; then
