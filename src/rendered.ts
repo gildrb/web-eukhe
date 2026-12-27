@@ -25,6 +25,10 @@ export type Rendered = { lines: string[]; runs: Run[][]; copies: Copy[]; images:
 /** Where Eukhe's source lives: a line under the title and the page's last line link to it; so does each image. */
 export const repository = "https://github.com/gildrb/eukhe";
 
+export function headingId(text: string): string {
+  return text.toLowerCase().replaceAll(" ", "-");
+}
+
 /** The widest the text runs, in cells ('textwidth'). */
 export const textWidth = 80;
 

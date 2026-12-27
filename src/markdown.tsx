@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import type { ComponentChildren } from "preact";
 import { escape, greekLine } from "./paint.ts";
-import { type Placement, repository, served, type Shown } from "./rendered.ts";
+import { headingId, type Placement, repository, served, type Shown } from "./rendered.ts";
 import { colors, type } from "./tokens.stylex.ts";
 
 /**
@@ -148,7 +148,7 @@ function content(item: Line): ComponentChildren {
       // The page name is the <h1>; `#` sections are <h2>, deeper ones <h3>.
       const Tag = item.title ? "h1" : item.marker.length === 2 ? "h2" : "h3";
       const heading = (
-        <Tag {...stylex.props(styles.heading)}>
+        <Tag id={headingId(item.text)} {...stylex.props(styles.heading)}>
           <span {...stylex.props(styles.muted)}>{item.marker}</span>
           {item.home ? (
             <a href="/" {...stylex.props(styles.link)}>

@@ -17,7 +17,7 @@ export const titleEpigraph: readonly string[] = [
  */
 export const epigraphs: ReadonlyMap<string, readonly string[]> = new Map([
   [
-    "## Laws",
+    "## Runtime correctness",
     [
       "τὸν ἄρα νόμον ἄρχειν αἱρετώτερον μᾶλλον ἢ τῶν πολιτῶν ἕνα τινά.",
       "It is better, then, that the law rule than any one of the citizens. (Aristotle, Politics 3.1287a19-20)",

@@ -1,6 +1,8 @@
 # Eukhe
 
-Eukhe is an agent harness that works a task with no person watching, counts it done only when the user's checks pass on the final code, and gives a report at the end. The name is εὐχή, Greek for wish.
+Eukhe is an embeddable runtime for autonomous coding agents. Eukhe checks the code agents produce and measures whether your tests detect faults in it.
+
+The name is εὐχή, Greek for wish.
 
 > διὸ δὴ καὶ ὄκνος τις αὐτῶν ἅπτεσθαι, μὴ εὐχὴ δοκῇ εἶναι ὁ λόγος,
 > ὦ φίλε ἑταῖρε.

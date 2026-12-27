@@ -7,7 +7,7 @@
  */
 import type { EditorFile, Run } from "./markdown.tsx";
 import { type CopyAt, cells, floatRows, gutterRows, list, statusParts, textRows } from "./paint.ts";
-import { desktop, imageStyle, imagesHtml, pageFile, textWidth } from "./rendered.ts";
+import { desktop, headingId, imageStyle, imagesHtml, pageFile, textWidth } from "./rendered.ts";
 import Vim, { type BendList, type Buf, type Ev, type Frame, type Span, type St } from "./vim.mjs";
 
 /** A touch screen (a phone): no keyboard, a smaller font, the finger scrolls. */
@@ -363,6 +363,20 @@ function counted(n: number, keys: readonly string[]): Ev[] {
   return [...digits, ...keys].map((name): Ev => ({ $: "EvKey", name }));
 }
 
+function followHeading() {
+  const file = files[0];
+  if (file === undefined || shown?.tgt.$ !== "File" || shown.tgt.i !== 0) return;
+  const hash = location.hash;
+  const line = hash
+    ? file.lines.findIndex(
+        (title, i) =>
+          file.runs[i]?.some((run) => run.hl === "heading") && `#${headingId(title)}` === hash,
+      )
+    : 0;
+  if (line < 0) return;
+  steps(line === 0 ? counted(1, ["g", "g", "z", "t"]) : counted(line + 1, ["G", "z", "t"]));
+}
+
 function step(event: Ev) {
   if (state === null) return;
   const before = shown;
@@ -427,7 +441,8 @@ function tap(row: number, col: number, finger: boolean) {
     step({ $: "EvClick", row, col: link?.col ?? col });
     if (link !== null && /^([a-z][a-z0-9+.-]*:|\/|#)/i.test(link.url)) {
       // In this tab, as a page link: the browser's back (a swipe, a key) returns here.
-      location.assign(link.url);
+      if (link.url === location.hash) followHeading();
+      else location.assign(link.url);
       return;
     }
     if (link !== null) {
@@ -484,6 +499,7 @@ async function start() {
   );
   state = Vim["Vim.init"](bufs, rows, cols);
   paint(Vim["Vim.frame"](state));
+  if (location.hash) followHeading();
 }
 
 /** Runs fn with the editor started: now, or once it has. */
@@ -499,6 +515,7 @@ function ready(fn: () => void) {
 function listen() {
   measure();
   history.replaceState({ eukhe: depth }, "");
+  window.addEventListener("hashchange", () => ready(followHeading));
   window.addEventListener("popstate", (event) => {
     const entry: unknown = event.state;
     const to = typeof entry === "object" && entry !== null && "eukhe" in entry ? entry.eukhe : null;

@@ -331,29 +331,27 @@ const llms = `# Eukhe
 
 ## What it is
 
-Eukhe is εὐχή, Greek for wish. You write the wish as rules in
-\`AGENTS.md\`, as a task and as commands that must pass. When one of
-those commands fails, Eukhe gives its output to the agent and runs
-another turn, until every command passes or the run reaches a limit. A
-session is an append-only log on disk, so it survives a crash and
-\`eukhe --continue\` reopens it.
+Eukhe checks the code agents produce and measures whether your tests detect faults in it.
+After the acceptance checks pass, Eukhe can inject faults into temporary
+copies of the changed code and report which faults the checks missed.
+Passing checks alone do not establish that the code is correct.
 
-The \`eukhe\` command runs a coding agent on Eukhe's core in your
-terminal. The \`eukhe-sdk\` Rust crate runs sessions on it inside your
-own process.
+The \`eukhe\` command runs in the terminal. The Rust crate \`eukhe-sdk\`
+runs sessions in the host process. A session is an append-only log on
+disk, so \`eukhe --continue\` can reopen it after an interruption.
 
-## Wish
+## Autonomous execution
 
 - Eukhe reads \`AGENTS.md\` in the project and puts it in the system prompt.
 - \`eukhe --auto -p "task"\` keeps running turns on the task until its
   acceptance checks all pass, it reaches a limit (\`--budget-tokens\` and the
   other \`--budget-*\` flags), or its turns stop making progress; the run then
   ends at its next final answer.
-- \`eukhe --autonomous --autonomous-gate "cargo test"\` runs \`cargo test\`
-  after each turn and runs another turn while it fails, up to the
-  limits that \`eukhe --help\` lists.
+- \`eukhe -p --accept-cmd "cargo test" "fix the failing tests"\` sets
+  \`cargo test\` as an acceptance check. A failed check sends evidence
+  back to the agent for another attempt.
 
-## Laws
+## Runtime correctness
 
 [spec/README.md](${origin}/spec/README.md) numbers the requirements. A
 law is a theorem that the core, the part of Eukhe written in
@@ -362,7 +360,7 @@ law is a theorem that the core, the part of Eukhe written in
 them. The proofs cover the Bend core and say nothing about what the
 model writes.
 
-## Embed
+## Embedding
 
 The npm package \`eukhe\` runs Eukhe from TypeScript:
 \`npm install eukhe && npx eukhe install\`, then \`Eukhe.start({ cwd })\`,
@@ -382,8 +380,8 @@ guide and holds an agent skill for adding Eukhe to a project
 
 [Durable](${origin}/spec/durable/), [Memory](${origin}/spec/memory/),
 [RLM](${origin}/spec/rlm/) and [Autoresearch](${origin}/spec/autoresearch/)
-have requirements and laws. Loop, the code behind \`--auto\`, has no
-requirements, spec files or laws yet.
+have requirements and laws. The [specification](${origin}/spec/README.md)
+also covers acceptance checks and autonomous execution.
 
 Planned and not built: confinement of the programs the agent runs, checks
 the agent never sees, review of the process for gaming, capability
