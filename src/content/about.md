@@ -1,6 +1,6 @@
 # Eukhe
 
-Eukhe is an embeddable runtime for autonomous coding agents. Eukhe checks the code agents produce and measures whether your tests detect faults in it.
+Eukhe is a coding agent and embeddable runtime with built-in mutation testing.
 
 The name is εὐχή, Greek for wish.
 
